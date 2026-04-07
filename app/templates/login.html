@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Login | Flask Demo App{% endblock %}
+{% block page_class %}content-card-login{% endblock %}
+
+{% block content %}
+<section class="login-hero">
+    <div class="login-panel">
+        <div class="login-copy">
+            <p class="eyebrow">Welcome Back</p>
+            <h2>Sign in to your dashboard</h2>
+            <p class="muted">
+                Access your team portal, share quick updates, and keep conversations in one place.
+            </p>
+        </div>
+
+        <form class="form-card" method="post" action="{{ url_for('main.login') }}">
+            <label for="username">Username</label>
+            <input id="username" name="username" type="text" placeholder="Enter your username" required>
+
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" placeholder="Enter your password" required>
+
+            <button class="button button-large" type="submit">Login</button>
+        </form>
+
+        <div class="demo-card">
+            <p class="demo-title">Demo credentials</p>
+            <div class="credential-row">
+                <span>Username</span>
+                <strong>admin</strong>
+            </div>
+            <div class="credential-row">
+                <span>Password</span>
+                <strong>password123</strong>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

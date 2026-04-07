@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Flask Demo App{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="background-orb orb-one"></div>
+    <div class="background-orb orb-two"></div>
+    <div class="page-shell">
+        <header class="topbar">
+            <div class="brand-block">
+                <p class="eyebrow">Flask + SQLite Demo</p>
+                <h1>Simple Team Portal</h1>
+                <p class="subtitle">A clean, lightweight workspace for team updates and conversation.</p>
+            </div>
+            {% if session.get("user_id") %}
+            <nav class="topbar-actions">
+                <span class="mode-pill mode-pill-{{ session.get('security_mode', 'secure') }}">
+                    {{ session.get("security_mode", "secure")|title }} Mode
+                </span>
+                <span class="welcome">Signed in as {{ session["username"] }}</span>
+                <a class="button button-secondary" href="{{ url_for('main.logout') }}">Logout</a>
+            </nav>
+            {% endif %}
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <section class="flash-stack">
+                    {% for category, message in messages %}
+                    <div class="flash flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </section>
+            {% endif %}
+        {% endwith %}
+
+        <main class="content-card {% block page_class %}{% endblock %}">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</body>
+</html>

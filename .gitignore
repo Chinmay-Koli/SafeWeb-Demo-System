@@ -1,0 +1,4 @@
+.venv/
+instance/*.db
+instance/*.db-journal
+app/__pycache__/

@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Flask Demo App{% endblock %}
+{% block page_class %}content-card-dashboard{% endblock %}
+
+{% block content %}
+<section class="dashboard-hero">
+    <div>
+        <p class="eyebrow">Dashboard</p>
+        <h2>Team updates at a glance</h2>
+        <p class="muted">Post a quick note, check the latest activity, and keep the portal moving.</p>
+    </div>
+    <div class="stats-card">
+        <span class="stats-label">Total comments</span>
+        <strong>{{ comments|length }}</strong>
+    </div>
+</section>
+
+<section class="mode-panel">
+    <div>
+        <p class="eyebrow">Presentation Mode</p>
+        <h2>Compare protected code with unsafe patterns</h2>
+        <p class="muted">
+            Secure Mode shows how the app is protected. Demo Mode shows how SQL injection and stored XSS
+            are commonly explained in vulnerable code, without making this app exploitable.
+        </p>
+    </div>
+    <div class="mode-actions">
+        <form method="post" action="{{ url_for('main.switch_mode', mode='secure') }}">
+            <button class="button {% if security_mode == 'secure' %}button-active{% else %}button-secondary{% endif %}" type="submit">Secure Mode</button>
+        </form>
+        <form method="post" action="{{ url_for('main.switch_mode', mode='demo') }}">
+            <button class="button {% if security_mode == 'demo' %}button-active{% else %}button-secondary{% endif %}" type="submit">Demo Mode</button>
+        </form>
+    </div>
+</section>
+
+<section class="dashboard-grid">
+    <div class="panel">
+        <p class="eyebrow">New Update</p>
+        <h2>Post a comment</h2>
+        <p class="muted">Share a quick update with everyone using the portal.</p>
+
+        <form class="comment-form" method="post" action="{{ url_for('main.add_comment') }}">
+            <label for="content">Your comment</label>
+            <textarea id="content" name="content" rows="5" placeholder="Write something helpful..." required></textarea>
+            <button class="button button-large" type="submit">Add Comment</button>
+        </form>
+    </div>
+
+    <div class="panel">
+        <p class="eyebrow">Community Feed</p>
+        <h2>Recent comments</h2>
+
+        {% if comments %}
+            <div class="comment-list">
+                {% for comment in comments %}
+                <article class="comment-card">
+                    <div class="comment-meta">
+                        <div class="comment-author">
+                            <span class="avatar-badge">{{ comment["username"][0]|upper }}</span>
+                            <strong>{{ comment["username"] }}</strong>
+                        </div>
+                        <span>{{ comment["created_at"] }}</span>
+                    </div>
+                    <p>{{ comment["content"] }}</p>
+                </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty-state">No comments yet. Be the first to post one.</p>
+        {% endif %}
+    </div>
+</section>
+
+<section class="comparison-grid">
+    <article class="panel comparison-panel">
+        <p class="eyebrow">SQL Injection</p>
+        <h2>Login query comparison</h2>
+        <p class="muted">Sample attacker-style input: <code>{{ sample_inputs["sql_injection"]["input"] }}</code></p>
+        {% if security_mode == "demo" %}
+            <div class="code-block">
+                <span class="code-label">Unsafe pattern</span>
+                <code>{{ sample_inputs["sql_injection"]["unsafe_query"] }}</code>
+            </div>
+            <p class="explanation-text">
+                In unsafe code, string-built SQL can let user input alter the logic of the statement.
+            </p>
+        {% else %}
+            <div class="code-block">
+                <span class="code-label">Secure pattern</span>
+                <code>{{ sample_inputs["sql_injection"]["safe_query"] }}</code>
+            </div>
+            <p class="explanation-text">
+                This app uses parameter binding, so the same input remains data and cannot rewrite the query.
+            </p>
+        {% endif %}
+    </article>
+
+    <article class="panel comparison-panel">
+        <p class="eyebrow">Stored XSS</p>
+        <h2>Comment rendering comparison</h2>
+        <p class="muted">Sample attacker-style input: <code>{{ sample_inputs["xss"]["input"] }}</code></p>
+        {% if security_mode == "demo" %}
+            <div class="code-block">
+                <span class="code-label">Unsafe render</span>
+                <code>{{ sample_inputs["xss"]["unsafe_render"] }}</code>
+            </div>
+            <p class="explanation-text">
+                In unsafe code, forcing untrusted content to render as HTML can execute attacker JavaScript.
+            </p>
+        {% else %}
+            <div class="code-block">
+                <span class="code-label">Secure render</span>
+                <code>{{ sample_inputs["xss"]["safe_render"] }}</code>
+            </div>
+            <p class="explanation-text">
+                This dashboard leaves autoescaping enabled, so comments containing HTML are shown as text.
+            </p>
+        {% endif %}
+    </article>
+</section>
+{% endblock %}
